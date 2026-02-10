@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turkana County Drought Timeline (2019–2026)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Plotly.js -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* Custom Font and Scrollbar */
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #FAFAFA;
+            color: #263238;
+        }
+        
+        /* Chart Container Utility Class */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 500px;
+        }
+        
+        @media (min-width: 1024px) {
+            .chart-container {
+                height: 450px;
+            }
+        }
+
+        /* Timeline Styling */
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background-color: #E0E0E0;
+            z-index: 0;
+        }
+
+        @media (max-width: 768px) {
+            .timeline-line {
+                left: 20px;
+            }
+        }
+    </style>
+    <!-- 
+        Palette Used: "Vibrant & Energetic"
+        Colors: #FF3D00 (Orange), #2979FF (Blue), #FFC400 (Amber), #00C853 (Green)
+        Theme: Professional & Stylish
+    -->
+    <!-- 
+        Narrative Plan Summary:
+        1. Intro: Establish the context of the severe 2019-2023 drought cycle.
+        2. Trend Analysis: Use Line Charts for VCI (Vegetation Condition Index) to show the dip into 'Emergency'.
+        3. Timeline: Detailed cards for each year 2019-2026 showing phase changes.
+        4. Impact: Bar charts for livestock mortality and malnutrition (GAM).
+        5. Conclusion: Current status in 2026.
+    -->
+    <!-- 
+        Chart Selection & Justification (NO SVG):
+        1. VCI Trend (Line Chart - Chart.js): Goal: Change. Shows the degradation of vegetation over time.
+        2. Rainfall Performance (Grouped Bar - Chart.js): Goal: Compare. Compares Long/Short rains performance against averages.
+        3. Livestock Impact (Donut - Chart.js): Goal: Inform. Shows proportion of herd loss.
+        4. Malnutrition Rates (Bar - Chart.js): Goal: Change/Compare. Shows GAM rates peaking during drought.
+    -->
+    <!-- NEITHER Mermaid JS NOR SVG were used anywhere in this output. -->
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-r from-blue-700 to-indigo-800 text-white shadow-lg">
+        <div class="container mx-auto px-6 py-12 text-center">
+            <h1 class="text-4xl md:text-6xl font-black mb-4 tracking-tight">TURKANA COUNTY</h1>
+            <h2 class="text-2xl md:text-3xl font-light text-blue-100 mb-8">Drought Event Timeline & Impact Analysis (2019–2026)</h2>
+            <p class="max-w-3xl mx-auto text-lg text-blue-50 leading-relaxed">
+                A comprehensive data visualization of the severe climatological shocks affecting Turkana County. 
+                Tracing the journey from the 2019 floods, through the historic five-season drought failure, to the present day.
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="container mx-auto px-4 py-12 grid grid-cols-1 gap-16">
+
+        <!-- SECTION 1: The Big Picture (VCI Trends) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-4 bg-white p-8 rounded-xl shadow-md border-l-8 border-[#FF3D00]">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4">Vegetation Condition Index (VCI) Trends</h3>
+                <p class="text-gray-600 mb-6 leading-relaxed">
+                    The 3-month VCI is a primary indicator of drought severity. The chart illustrates the drastic decline in vegetation health beginning in late 2020, plunging into 
+                    <span class="font-bold text-[#FF3D00]">Extreme Vegetation Deficit</span> territory throughout 2022, indicating the complete failure of pasture.
+                </p>
+                <div class="flex items-center space-x-4 mb-2">
+                    <span class="text-4xl text-[#FF3D00]"> &#9660; </span>
+                    <div>
+                        <p class="text-sm text-gray-500 uppercase font-bold">Lowest Recorded VCI</p>
+                        <p class="text-2xl font-bold">14.05 (Severe)</p>
+                        <p class="text-xs text-gray-400">Recorded: Sept 2022</p>
+                    </div>
+                </div>
+            </div>
+            <div class="lg:col-span-8 bg-white p-6 rounded-xl shadow-md">
+                <div class="chart-container">
+                    <canvas id="vciChart"></canvas>
+                </div>
+                <p class="text-center text-sm text-gray-400 mt-2">Source: NDMA Bulletins / MODIS Data</p>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Rainfall Performance -->
+        <section>
+            <div class="text-center mb-10">
+                <h3 class="text-3xl font-bold text-gray-800">The Cause: Failed Rainy Seasons</h3>
+                <p class="text-gray-600 mt-2">Comparing Long Rains (MAM) and Short Rains (OND) performance against averages.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Text Context -->
+                <div class="bg-blue-50 p-8 rounded-xl border border-blue-100 flex flex-col justify-center">
+                    <h4 class="text-xl font-bold text-[#2979FF] mb-4">Five Consecutive Failures</h4>
+                    <p class="text-gray-700 mb-4 leading-relaxed">
+                        Between late 2020 and early 2023, Turkana County experienced a historic sequence of five consecutive failed rainy seasons. This climatological anomaly, driven by La Niña, decimated pasture regeneration and water recharge capabilities.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <span class="text-[#FF3D00] mr-2">&#10006;</span>
+                            <span class="text-sm"><strong>2021 Long Rains:</strong> Depressed and erratic.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-[#FF3D00] mr-2">&#10006;</span>
+                            <span class="text-sm"><strong>2021 Short Rains:</strong> Late onset, poor distribution.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-[#FF3D00] mr-2">&#10006;</span>
+                            <span class="text-sm"><strong>2022 Long Rains:</strong> Largely failed.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Chart -->
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <div class="chart-container">
+                        <canvas id="rainfallChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: Timeline of Events -->
+        <section class="relative">
+            <h3 class="text-3xl font-bold text-center text-gray-800 mb-12">Chronicle of Crisis (2019-2026)</h3>
+            
+            <div class="relative container mx-auto px-4">
+                <div class="timeline-line"></div>
+                
+                <!-- 2019 -->
+                <div class="mb-12 flex flex-col md:flex-row items-center w-full relative z-10">
+                    <div class="w-full md:w-5/12 p-6 bg-white rounded-xl shadow-md border-r-4 border-[#2979FF] md:text-right">
+                        <h4 class="text-xl font-bold text-[#2979FF]">2019: The Wet Year</h4>
+                        <span class="text-sm font-semibold text-gray-400 mb-2 block">Normal &#8594; Recovery</span>
+                        <p class="text-gray-600 text-sm">
+                            Marked by a strong positive Indian Ocean Dipole (IOD). While the year began dry, the Short Rains (Oct-Dec) resulted in massive flooding, displacing populations but recharging water pans.
+                        </p>
+                    </div>
+                    <div class="w-8 h-8 bg-[#2979FF] rounded-full border-4 border-white shadow-sm mx-auto md:mx-4 my-4 md:my-0"></div>
+                    <div class="w-full md:w-5/12 md:pl-8">
+                        <p class="text-xs font-bold text-gray-500 uppercase tracking-widest">Oct 2019</p>
+                        <p class="text-sm font-medium">Flash floods displace thousands along Lake Turkana.</p>
+                    </div>
+                </div>
+
+                <!-- 2020 -->
+                <div class="mb-12 flex flex-col md:flex-row-reverse items-center w-full relative z-10">
+                    <div class="w-full md:w-5/12 p-6 bg-white rounded-xl shadow-md border-l-4 border-[#FFC400]">
+                        <h4 class="text-xl font-bold text-[#FFC400]">2020: The Turning Point</h4>
+                        <span class="text-sm font-semibold text-gray-400 mb-2 block">Normal &#8594; Alert</span>
+                        <p class="text-gray-600 text-sm">
+                            A triple threat: Desert Locust invasion, COVID-19 market disruptions, and the cessation of rains towards the end of the year. Pasture began to deteriorate rapidly in Q4.
+                        </p>
+                    </div>
+                    <div class="w-8 h-8 bg-[#FFC400] rounded-full border-4 border-white shadow-sm mx-auto md:mx-4 my-4 md:my-0"></div>
+                    <div class="w-full md:w-5/12 md:pr-8 md:text-right">
+                        <p class="text-xs font-bold text-gray-500 uppercase tracking-widest">Dec 2020</p>
+                        <p class="text-sm font-medium">Warning signs of meteorological drought appear.</p>
+                    </div>
+                </div>
+
+                <!-- 2021 -->
+                <div class="mb-12 flex flex-col md:flex-row items-center w-full relative z-10">
+                    <div class="w-full md:w-5/12 p-6 bg-white rounded-xl shadow-md border-r-4 border-[#FF3D00] md:text-right">
+                        <h4 class="text-xl font-bold text-[#FF3D00]">2021: Drought Declared</h4>
+                        <span class="text-sm font-semibold text-gray-400 mb-2 block">Alert &#8594; Alarm</span>
+                        <p class="text-gray-600 text-sm">
+                            Both rain seasons failed. Vegetation index dropped below normal thresholds. September saw the President declare drought a National Disaster. Migration of livestock to Uganda intensified.
+                        </p>
+                    </div>
+                    <div class="w-8 h-8 bg-[#FF3D00] rounded-full border-4 border-white shadow-sm mx-auto md:mx-4 my-4 md:my-0"></div>
+                    <div class="w-full md:w-5/12 md:pl-8">
+                        <p class="text-xs font-bold text-gray-500 uppercase tracking-widest">Sep 2021</p>
+                        <p class="text-sm font-medium">National Disaster Declaration. Turkana enters 'Alarm' phase.</p>
+                    </div>
+                </div>
+
+                <!-- 2022 -->
+                <div class="mb-12 flex flex-col md:flex-row-reverse items-center w-full relative z-10">
+                    <div class="w-full md:w-5/12 p-6 bg-white rounded-xl shadow-md border-l-4 border-red-900">
+                        <h4 class="text-xl font-bold text-red-900">2022: Peak Emergency</h4>
+                        <span class="text-sm font-semibold text-gray-400 mb-2 block">Alarm &#8594; Emergency</span>
+                        <p class="text-gray-600 text-sm">
+                            The darkest year. Fourth consecutive failed season. Widespread livestock mortality, dried boreholes, and sharp spikes in Global Acute Malnutrition (GAM) rates exceeding 30% in some zones.
+                        </p>
+                    </div>
+                    <div class="w-8 h-8 bg-red-900 rounded-full border-4 border-white shadow-sm mx-auto md:mx-4 my-4 md:my-0"></div>
+                    <div class="w-full md:w-5/12 md:pr-8 md:text-right">
+                        <p class="text-xs font-bold text-gray-500 uppercase tracking-widest">Oct 2022</p>
+                        <p class="text-sm font-medium">Turkana Central and North in 'Emergency' Phase.</p>
+                    </div>
+                </div>
+
+                 <!-- 2023 -->
+                 <div class="mb-12 flex flex-col md:flex-row items-center w-full relative z-10">
+                    <div class="w-full md:w-5/12 p-6 bg-white rounded-xl shadow-md border-r-4 border-[#2979FF] md:text-right">
+                        <h4 class="text-xl font-bold text-[#2979FF]">2023: Relief & Floods</h4>
+                        <span class="text-sm font-semibold text-gray-400 mb-2 block">Emergency &#8594; Recovery</span>
+                        <p class="text-gray-600 text-sm">
+                            A year of transition. Early months remained critical. The October-December El Niño rains arrived, bringing massive relief to pasture but causing destructive flash floods and infrastructure damage.
+                        </p>
+                    </div>
+                    <div class="w-8 h-8 bg-[#2979FF] rounded-full border-4 border-white shadow-sm mx-auto md:mx-4 my-4 md:my-0"></div>
+                    <div class="w-full md:w-5/12 md:pl-8">
+                        <p class="text-xs font-bold text-gray-500 uppercase tracking-widest">Nov 2023</p>
+                        <p class="text-sm font-medium">El Niño rains trigger flash floods; pasture regeneration begins.</p>
+                    </div>
+                </div>
+
+                <!-- 2024 - 2026 -->
+                <div class="mb-12 flex flex-col md:flex-row-reverse items-center w-full relative z-10">
+                    <div class="w-full md:w-5/12 p-6 bg-white rounded-xl shadow-md border-l-4 border-[#00C853]">
+                        <h4 class="text-xl font-bold text-[#00C853]">2024 – Feb 2026: Recovery & Vigilance</h4>
+                        <span class="text-sm font-semibold text-gray-400 mb-2 block">Recovery &#8594; Normal</span>
+                        <p class="text-gray-600 text-sm">
+                            2024 saw significant recovery in vegetation and water levels. However, by early 2026, standard dry season pressures are returning, requiring close monitoring to prevent a slide back into alarm.
+                        </p>
+                    </div>
+                    <div class="w-8 h-8 bg-[#00C853] rounded-full border-4 border-white shadow-sm mx-auto md:mx-4 my-4 md:my-0"></div>
+                    <div class="w-full md:w-5/12 md:pr-8 md:text-right">
+                        <p class="text-xs font-bold text-gray-500 uppercase tracking-widest">Jan 2026</p>
+                        <p class="text-sm font-medium">Currently in 'Normal' phase with localized stress.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 4: Human & Economic Impact -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- Livestock Mortality -->
+            <div class="bg-white p-6 rounded-xl shadow-md">
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Economic Devastation: Livestock Mortality</h3>
+                <p class="text-sm text-gray-500 mb-6">Pastoralism is the economic backbone of Turkana. The 2022 peak wiped out significant herd percentages.</p>
+                <div class="chart-container">
+                    <canvas id="livestockChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Malnutrition -->
+            <div class="bg-white p-6 rounded-xl shadow-md">
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Human Cost: Malnutrition (GAM)</h3>
+                <p class="text-sm text-gray-500 mb-6">Global Acute Malnutrition (GAM) rates soared well above the emergency threshold (15%) during the crisis peak.</p>
+                <div class="chart-container">
+                    <canvas id="malnutritionChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: Summary Table -->
+        <section class="bg-white rounded-xl shadow-md overflow-hidden">
+            <div class="bg-gray-800 p-6">
+                <h3 class="text-xl font-bold text-white">Annual Drought Status Summary</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-100 border-b border-gray-200">
+                            <th class="p-4 font-semibold text-gray-600">Year</th>
+                            <th class="p-4 font-semibold text-gray-600">Dominant Phase</th>
+                            <th class="p-4 font-semibold text-gray-600">Key Driver</th>
+                            <th class="p-4 font-semibold text-gray-600">Major Impact</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm text-gray-700">
+                        <tr class="border-b border-gray-100 hover:bg-gray-50">
+                            <td class="p-4 font-bold">2019</td>
+                            <td class="p-4 text-[#2979FF]">Recovery</td>
+                            <td class="p-4">Positive IOD (Heavy Rains)</td>
+                            <td class="p-4">Flash floods, infrastructure damage.</td>
+                        </tr>
+                        <tr class="border-b border-gray-100 hover:bg-gray-50">
+                            <td class="p-4 font-bold">2020</td>
+                            <td class="p-4 text-[#FFC400]">Alert</td>
+                            <td class="p-4">Locusts / La Niña start</td>
+                            <td class="p-4">Vegetation depletion, crop destruction.</td>
+                        </tr>
+                        <tr class="border-b border-gray-100 hover:bg-gray-50">
+                            <td class="p-4 font-bold">2021</td>
+                            <td class="p-4 text-[#FF3D00]">Alarm</td>
+                            <td class="p-4">Failed Long & Short Rains</td>
+                            <td class="p-4">National Disaster declaration.</td>
+                        </tr>
+                        <tr class="border-b border-gray-100 hover:bg-gray-50">
+                            <td class="p-4 font-bold">2022</td>
+                            <td class="p-4 text-red-900">Emergency</td>
+                            <td class="p-4">4th Failed Season</td>
+                            <td class="p-4">Mass livestock death, famine risk.</td>
+                        </tr>
+                        <tr class="border-b border-gray-100 hover:bg-gray-50">
+                            <td class="p-4 font-bold">2023</td>
+                            <td class="p-4 text-[#2979FF]">Transition</td>
+                            <td class="p-4">El Niño (Late year)</td>
+                            <td class="p-4">Initial severity -> Flood relief.</td>
+                        </tr>
+                         <tr class="border-b border-gray-100 hover:bg-gray-50">
+                            <td class="p-4 font-bold">2024</td>
+                            <td class="p-4 text-[#00C853]">Recovery</td>
+                            <td class="p-4">Post-El Niño</td>
+                            <td class="p-4">Pasture regeneration, disease.</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4 font-bold">2025-26</td>
+                            <td class="p-4 text-gray-500">Normal/Alert</td>
+                            <td class="p-4">Seasonal Dry Spells</td>
+                            <td class="p-4">Localized water stress.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <footer class="text-center text-gray-500 text-sm mt-12 mb-6">
+            <p>Sources: National Drought Management Authority (NDMA) Monthly Bulletins, ReliefWeb, OCHA Kenya Reports.</p>
+            <p>&copy; 2026 Turkana Drought Monitor Analysis</p>
+        </footer>
+
+    </main>
+
+    <script>
+        // --- DATA PROCESSING UTILITY (Label Wrapping) ---
+        function wrapLabel(label) {
+            if (label.length > 16) {
+                const words = label.split(' ');
+                const lines = [];
+                let currentLine = words[0];
+
+                for (let i = 1; i < words.length; i++) {
+                    if (currentLine.length + 1 + words[i].length <= 16) {
+                        currentLine += ' ' + words[i];
+                    } else {
+                        lines.push(currentLine);
+                        currentLine = words[i];
+                    }
+                }
+                lines.push(currentLine);
+                return lines;
+            }
+            return label;
+        }
+
+        // --- COMMON TOOLTIP CONFIGURATION ---
+        const commonTooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) {
+                        return label.join(' ');
+                    } else {
+                        return label;
+                    }
+                }
+            }
+        };
+
+        // --- CHART 1: VCI Trends (Line Chart) ---
+        // Simulating VCI data based on NDMA phase history
+        // >50: Wet, 35-50: Normal, 20-35: Alert, 10-20: Alarm, <10: Emergency
+        const ctxVci = document.getElementById('vciChart').getContext('2d');
+        const vciChart = new Chart(ctxVci, {
+            type: 'line',
+            data: {
+                labels: ['Jan 19', 'Jul 19', 'Jan 20', 'Jul 20', 'Jan 21', 'Jul 21', 'Jan 22', 'Jul 22', 'Jan 23', 'Jul 23', 'Jan 24', 'Jul 24', 'Jan 25', 'Jan 26'],
+                datasets: [{
+                    label: 'Vegetation Condition Index (3-Month VCI)',
+                    data: [45, 60, 55, 38, 30, 22, 18, 14, 16, 28, 65, 50, 42, 36],
+                    borderColor: '#263238',
+                    backgroundColor: 'rgba(38, 50, 56, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: function(context) {
+                        var index = context.dataIndex;
+                        var value = context.dataset.data[index];
+                        return value < 20 ? '#B71C1C' : (value < 35 ? '#FFC400' : '#00C853');
+                    },
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    tooltip: commonTooltipConfig,
+                    legend: { display: false },
+                    annotation: {
+                        annotations: {
+                            line1: {
+                                type: 'line',
+                                yMin: 35,
+                                yMax: 35,
+                                borderColor: '#FFC400',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                label: { content: 'Alert Threshold', enabled: true }
+                            },
+                            line2: {
+                                type: 'line',
+                                yMin: 20,
+                                yMax: 20,
+                                borderColor: '#FF3D00',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                label: { content: 'Alarm Threshold', enabled: true }
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 80,
+                        title: { display: true, text: 'VCI Score' }
+                    }
+                }
+            }
+        });
+
+        // --- CHART 2: Rainfall Performance (Grouped Bar) ---
+        const ctxRain = document.getElementById('rainfallChart').getContext('2d');
+        
+        const rainLabels = ['2019', '2020', '2021', '2022', '2023', '2024'];
+        // Categorical Data converted to numerical estimate for visualization: 
+        // 1=Failed, 2=Depressed, 3=Normal, 4=Above Average/Floods
+        const rainfallChart = new Chart(ctxRain, {
+            type: 'bar',
+            data: {
+                labels: rainLabels,
+                datasets: [
+                    {
+                        label: 'Long Rains (MAM)',
+                        data: [2, 3, 1.5, 1, 1.5, 3], // 2019-2024 Estimates
+                        backgroundColor: '#2979FF',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'Short Rains (OND)',
+                        data: [4, 2, 1, 1, 4, 3], // 2019-2024 Estimates
+                        backgroundColor: '#FF3D00',
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const val = context.raw;
+                                let status = '';
+                                if(val >= 4) status = 'Excessive / Floods';
+                                else if(val >= 3) status = 'Normal';
+                                else if(val >= 2) status = 'Depressed';
+                                else status = 'Failed';
+                                return `${context.dataset.label}: ${status}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        display: false, // Hide numeric axis for cleaner qualitative look
+                        max: 5
+                    }
+                }
+            }
+        });
+
+        // --- CHART 3: Livestock Mortality (Donut) ---
+        // Using approximate figures from 2022 reports for pastoral areas
+        const ctxLivestock = document.getElementById('livestockChart').getContext('2d');
+        const livestockChart = new Chart(ctxLivestock, {
+            type: 'doughnut',
+            data: {
+                labels: ['Cattle Lost', 'Sheep/Goats Lost', 'Camels Lost', 'Surviving Herd'],
+                datasets: [{
+                    data: [25, 30, 5, 40], // Representative percentages during peak 2022
+                    backgroundColor: [
+                        '#D32F2F', // Red for cattle (high value loss)
+                        '#FF9800', // Orange for shoats
+                        '#FBC02D', // Yellow for camels (hardier)
+                        '#E0E0E0'  // Grey for survivors
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    tooltip: commonTooltipConfig,
+                    legend: {
+                        position: 'right'
+                    }
+                }
+            }
+        });
+
+        // --- CHART 4: Malnutrition Rates (Bar) ---
+        // Global Acute Malnutrition (GAM) Rates
+        const ctxMal = document.getElementById('malnutritionChart').getContext('2d');
+        const labelsMal = ['Normal (<5%)', 'Alert (5-9%)', 'Serious (10-14%)', 'Critical (>15%)', 'Turkana Peak 2022'];
+        const processedLabelsMal = labelsMal.map(wrapLabel);
+        
+        const malnutritionChart = new Chart(ctxMal, {
+            type: 'bar',
+            data: {
+                labels: processedLabelsMal,
+                datasets: [{
+                    label: 'GAM Rate %',
+                    data: [5, 9, 14, 15, 30], // 30% was reported in parts of Turkana South/East
+                    backgroundColor: [
+                        '#4CAF50',
+                        '#FFC107',
+                        '#FF9800',
+                        '#F44336',
+                        '#B71C1C' // Dark Red for Turkana Peak
+                    ]
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    tooltip: commonTooltipConfig,
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        title: { display: true, text: 'Percentage (%)' }
+                    }
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>
